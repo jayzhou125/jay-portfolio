@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jie (Jay) Zhou - Interactive Portfolio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chosen Palette: Warm Professional -->
+    <!-- Primary Background: Stone-50 (#fafaf9) -->
+    <!-- Card Background: White (#ffffff) -->
+    <!-- Text Main: Stone-800 (#292524) -->
+    <!-- Text Muted: Stone-500 (#78716c) -->
+    <!-- Accent: Teal-600 (#0d9488) for professional trust & data -->
+    
+    <!-- Application Structure Plan: 
+         1. Header/Hero: Immediate contact info and professional summary to set the context.
+         2. "Impact Dashboard": This is the centerpiece. Instead of reading bullets, users *see* the quantified achievements (14x speedup, $1.2B revenue) via charts. This aligns with the "Results-Driven" persona.
+         3. "Experience Explorer": An interactive timeline. Users can filter roles by category (Corporate vs. Leadership) to see the "Polarized" experience mentioned in the prompt.
+         4. "Tech Stack Matrix": A distinct section for skills that allows cross-filtering. Clicking a skill highlights related experience.
+         5. "Education Foundation": Dedicated, clear section to showcase the academic background, integrated visually with the skill matrix.
+         
+         Rationale: The user wants to show versatility. Separating the "Metrics" from the "Timeline" allows the metrics to shine independently as "Wow" factors, while the timeline tells the chronological story. Education is now integrated into the final section for structural completeness.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Valassis Load Time: Bar Chart (14 vs 1). Shows drastic improvement clearly.
+         2. CEI Scaling: Grouped Bar Chart (Capacity 12x, Speed 5x). Compares multiple scaling metrics.
+         3. Reliability/Efficiency: Doughnut/Gauge charts. Perfect for percentage-based improvements (60%, 90%).
+         4. Interaction: Clicking skill tags filters the experience timeline. This proves the claim of "versatility" by dynamically showing where skills were applied.
+         5. CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+
+    <style>
+        /* Custom Chart Container Styles as per requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* Max width to prevent stretching */
+            height: 300px;    /* Base height */
+            max-height: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        
+        /* Smooth transitions for interactive elements */
+        .transition-all-300 {
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Custom scrollbar for cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Navigation / Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3">
+                    <div class="bg-teal-600 text-white rounded-full h-10 w-10 flex items-center justify-center font-bold text-lg">
+                        JZ
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-stone-900">Jie (Jay) Zhou</h1>
+                        <p class="text-xs text-stone-500">Cloud Architect | Technical Leader</p>
+                    </div>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#profile" class="text-stone-500 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">Profile</a>
+                    <a href="#dashboard" class="text-stone-500 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">Impact Metrics</a>
+                    <a href="#experience" class="text-stone-500 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">Experience</a>
+                    <a href="#skills" class="text-stone-500 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">Tech Stack</a>
+                    <a href="#education" class="text-stone-500 hover:text-teal-600 px-3 py-2 text-sm font-medium transition-colors">Education</a>
+                </nav>
+                <div class="flex items-center gap-4">
+                    <a href="mailto:jayzhou1011@gmail.com" class="text-stone-400 hover:text-teal-600" title="Email"><i class="fas fa-envelope fa-lg"></i></a>
+                    <a href="https://linkedin.com/in/jayzhou125" target="_blank" class="text-stone-400 hover:text-blue-700" title="LinkedIn"><i class="fab fa-linkedin fa-lg"></i></a>
+                    <a href="https://github.com/jayzhou125" target="_blank" class="text-stone-400 hover:text-stone-900" title="GitHub"><i class="fab fa-github fa-lg"></i></a>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Nav Menu (Simple JS toggle can be added, kept static for simplicity in single file) -->
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- SECTION 1: PROFILE HERO -->
+        <section id="profile" class="scroll-mt-20">
+            <div class="bg-white rounded-2xl shadow-sm p-8 border border-stone-100">
+                <div class="max-w-3xl">
+                    <h2 class="text-3xl font-bold text-stone-900 mb-4">Professional Profile</h2>
+                    <p class="text-lg text-stone-600 leading-relaxed mb-6">
+                        Highly adaptable Software Engineer with 3+ years of experience across high-growth start-ups, large corporate organizations, and specialized research labs. I specialize in <span class="font-semibold text-teal-700">Scalable Cloud Architecture</span>, <span class="font-semibold text-teal-700">Microservices</span>, and <span class="font-semibold text-teal-700">High-Performance Data Pipelines</span>.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="px-3 py-1 bg-teal-50 text-teal-700 rounded-full text-sm font-medium border border-teal-100"><i class="fas fa-user-tie mr-2"></i>Individual Contributor</span>
+                        <span class="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-sm font-medium border border-amber-100"><i class="fas fa-users mr-2"></i>Team Lead</span>
+                        <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium border border-blue-100"><i class="fas fa-cloud mr-2"></i>Cloud Architect</span>
+                        <span class="px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-sm font-medium border border-purple-100"><i class="fas fa-rocket mr-2"></i>Start-up Founder</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: IMPACT DASHBOARD (Charts) -->
+        <section id="dashboard" class="scroll-mt-20">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-900">Quantified Impact Dashboard</h2>
+                <p class="text-stone-500 mt-2">Visualizing key performance metrics and business outcomes from recent roles. This data highlights the tangible value delivered in production environments.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Chart Card 1: Valassis Optimization -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 flex flex-col">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-stone-800">Pipeline Optimization (Valassis)</h3>
+                        <p class="text-sm text-stone-500">Reduction in data loading time (14x improvement).</p>
+                    </div>
+                    <div class="flex-grow flex items-center justify-center bg-stone-50 rounded-lg p-2">
+                        <div class="chart-container">
+                            <canvas id="valassisChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-stone-100">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-stone-500">Reliability Incr.</span>
+                            <span class="font-bold text-green-600">+60%</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm mt-1">
+                            <span class="text-stone-500">Data Accuracy</span>
+                            <span class="font-bold text-teal-600">100%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Card 2: CEI Scale -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 flex flex-col">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-stone-800">System Scaling (Signet/CEI)</h3>
+                        <p class="text-sm text-stone-500">Capacity & Speed multipliers achieved.</p>
+                    </div>
+                    <div class="flex-grow flex items-center justify-center bg-stone-50 rounded-lg p-2">
+                        <div class="chart-container">
+                            <canvas id="ceiChart"></canvas>
+                        </div>
+                    </div>
+                     <div class="mt-4 pt-4 border-t border-stone-100">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-stone-500">Annual Revenue</span>
+                            <span class="font-bold text-teal-700">$1.2B+</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm mt-1">
+                            <span class="text-stone-500">Integrations</span>
+                            <span class="font-bold text-stone-800">6 E2E</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Card 3: Research Efficiency -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 flex flex-col">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-stone-800">Research & Optimization</h3>
+                        <p class="text-sm text-stone-500">Performance gains in specialized systems.</p>
+                    </div>
+                    <div class="flex-grow flex items-center justify-center bg-stone-50 rounded-lg p-2">
+                        <div class="chart-container">
+                            <canvas id="researchChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-stone-100">
+                         <div class="flex justify-between items-center text-sm">
+                            <span class="text-stone-500">Publication</span>
+                            <span class="font-bold text-stone-800">MDPI Sensors</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm mt-1">
+                            <span class="text-stone-500">Role</span>
+                            <span class="font-bold text-stone-800">Research Assoc.</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: EXPERIENCE EXPLORER -->
+        <section id="experience" class="scroll-mt-20">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-stone-900">Professional Experience</h2>
+                    <p class="text-stone-500 mt-2">Explore roles by category to see adaptability across different environments.</p>
+                </div>
+                <!-- Filter Buttons -->
+                <div class="bg-white p-1 rounded-lg shadow-sm border border-stone-200 inline-flex">
+                    <button onclick="filterExperience('all')" id="btn-all" class="filter-btn active px-4 py-2 rounded-md text-sm font-medium transition-all text-white bg-teal-600">All</button>
+                    <button onclick="filterExperience('corporate')" id="btn-corporate" class="filter-btn px-4 py-2 rounded-md text-sm font-medium transition-all text-stone-600 hover:bg-stone-100">Corporate/Cloud</button>
+                    <button onclick="filterExperience('leadership')" id="btn-leadership" class="filter-btn px-4 py-2 rounded-md text-sm font-medium transition-all text-stone-600 hover:bg-stone-100">Leadership/Startup</button>
+                    <button onclick="filterExperience('research')" id="btn-research" class="filter-btn px-4 py-2 rounded-md text-sm font-medium transition-all text-stone-600 hover:bg-stone-100">Research</button>
+                </div>
+            </div>
+
+            <div class="space-y-6" id="experience-container">
+                <!-- Javascript will populate this -->
+            </div>
+        </section>
+
+        <!-- SECTION 4: TECH STACK MATRIX -->
+        <section id="skills" class="scroll-mt-20">
+            <div class="bg-stone-900 text-white rounded-2xl p-8 shadow-lg">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-white">Technical Arsenal</h2>
+                    <p class="text-stone-400 mt-2">Click on any skill to highlight where it was utilized in my career.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Category 1 -->
+                    <div>
+                        <h3 class="text-teal-400 font-semibold mb-4 text-sm uppercase tracking-wider">Cloud & DevOps</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="AWS">AWS</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="Snowpipe">Snowpipe</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="Docker">Docker</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="CI/CD">CI/CD</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="Lambda">Lambda</button>
+                             <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="DynamoDB">DynamoDB</button>
+                        </div>
+                    </div>
+
+                    <!-- Category 2 -->
+                    <div>
+                        <h3 class="text-teal-400 font-semibold mb-4 text-sm uppercase tracking-wider">Languages</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="TypeScript">TypeScript</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="Python">Python</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="Java">Java</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="C++">C++</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="SQL">SQL</button>
+                        </div>
+                    </div>
+
+                    <!-- Category 3 -->
+                    <div>
+                        <h3 class="text-teal-400 font-semibold mb-4 text-sm uppercase tracking-wider">Frameworks</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="React">React</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="Node.js">Node.js</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="Angular">Angular</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="Flask">Flask</button>
+                            <button class="skill-tag bg-stone-800 hover:bg-teal-900 border border-stone-700 px-3 py-1 rounded-md text-sm transition-colors" data-skill="Android SDK">Android SDK</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- SECTION 5: EDUCATION -->
+        <section id="education" class="scroll-mt-20">
+            <h2 class="text-2xl font-bold text-stone-900 mb-6">Education Foundation</h2>
+            <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-6 flex flex-col md:flex-row items-start md:items-center justify-between">
+                <div class="flex items-start gap-4 mb-4 md:mb-0">
+                    <div class="mt-1"><i class="fas fa-graduation-cap text-teal-600 fa-2x"></i></div>
+                    <div>
+                        <h3 class="font-bold text-xl text-stone-900">University of Pittsburgh (Pitt)</h3>
+                        <p class="text-stone-600 text-base font-medium">B.S. in Computer Science with Summa Cum Laude</p>
+                    </div>
+                </div>
+                <div class="text-right flex flex-col items-start md:items-end">
+                    <span class="block text-sm font-semibold text-stone-900">Graduation: May 2021</span>
+                    <span class="block text-sm text-stone-500 mt-1">GPA: 3.81/4.00</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-stone-200 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-stone-500 text-sm">&copy; 2024 Jie (Jay) Zhou. All rights reserved.</p>
+            <div class="mt-4 flex justify-center gap-4">
+                <a href="#" class="text-stone-400 hover:text-teal-600 text-sm">Download Resume PDF</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DATA STORE ---
+        // Storing resume content as structured objects for dynamic rendering and filtering.
+        
+        const experienceData = [
+            {
+                id: 1,
+                title: "Software Engineer II",
+                company: "Valassis Digital Corp. (Vericast)",
+                period: "Sep 2022 – July 2024",
+                location: "Remote",
+                category: "corporate",
+                skills: ["AWS", "Snowpipe", "Python", "Microservices", "CI/CD"],
+                summary: "Spearheaded migration of legacy systems to serverless AWS architecture for NXTDRIVE platform.",
+                impact: [
+                    "Significantly contributed to the development of NXTDRIVE, a data onboarding and insights platform.",
+                    "Migrated legacy systems to AWS, enhancing API security and integrating Snowpipe.",
+                    "Increased pipeline reliability by 60% and reduced data loading time by 14x."
+                ],
+                icon: "fa-server"
+            },
+            {
+                id: 2,
+                title: "Developer II (Cloud Solutions)",
+                company: "Computer Enterprises, Inc. (CEI)",
+                period: "July 2021 – May 2024",
+                location: "Remote",
+                category: "corporate",
+                skills: ["AWS", "Mulesoft", "Microservices", "Java", "Cloud Architecture"],
+                summary: "Engineered cloud-based solutions for Signet (world's largest diamond retailer), driving $1.2B+ revenue.",
+                impact: [
+                    "Developed AWS microservices to automate rent payments, vendor management, and sales data.",
+                    "Migrated Credithub Mulesoft PLCC program backbone to AWS.",
+                    "Launched 6 E2E integrations, boosting capacity 12x and speed 5x."
+                ],
+                icon: "fa-gem"
+            },
+            {
+                id: 3,
+                title: "Co-CEO (Full-Stack Owner)",
+                company: "Meetfood (Start-up)",
+                period: "May 2021 – Apr 2023",
+                location: "Pittsburgh, PA",
+                category: "leadership",
+                skills: ["React Native", "Node.js", "Leadership", "Product Management"],
+                summary: "Led technical vision and 25-member team for a video-based food exploration app.",
+                impact: [
+                    "Designed MVP features and directed backend development.",
+                    "Managed a 25-member team, onboarding 7 local businesses within 2 months.",
+                    "Established rapid iteration culture and full-stack architecture."
+                ],
+                icon: "fa-rocket"
+            },
+            {
+                id: 4,
+                title: "Research Associate",
+                company: "HERL",
+                period: "Jan 2021 – May 2022",
+                location: "Pittsburgh, PA",
+                category: "research",
+                skills: ["C++", "Python", "Computer Vision", "Embedded Systems"],
+                summary: "Developed features for MEBot, a curb-climbing robotic wheelchair.",
+                impact: [
+                    "Automated curb alignment and climbing using computer vision.",
+                    "Single-handedly implemented wireless touchscreen interface.",
+                    "Refactored code reducing latency by 40%."
+                ],
+                icon: "fa-robot"
+            },
+            {
+                id: 5,
+                title: "Co-op Software Engineer",
+                company: "Dept. Rehab Science (Pitt)",
+                period: "Sep 2019 – Dec 2019",
+                location: "Pittsburgh, PA",
+                category: "research",
+                skills: ["Android SDK", "Java", "Bluetooth", "Multithreading"],
+                summary: "Built Gait Analysis Android app with real-time feedback via smart glasses.",
+                impact: [
+                    "Established Bluetooth data communication between devices.",
+                    "Optimized runtime using multithreading, improving efficiency by 90%."
+                ],
+                icon: "fa-mobile-alt"
+            }
+        ];
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderExperience(filter = 'all') {
+            const container = document.getElementById('experience-container');
+            container.innerHTML = '';
+
+            const filteredData = filter === 'all' 
+                ? experienceData 
+                : experienceData.filter(item => item.category === filter);
+
+            filteredData.forEach(job => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden transition-all-300 hover:shadow-md job-card";
+                card.dataset.skills = job.skills.join(','); // Store skills for highlighting later
+                
+                // Card Header
+                const header = `
+                    <div class="p-6 border-b border-stone-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-stone-50/50">
+                        <div class="flex items-center gap-4">
+                            <div class="h-12 w-12 rounded-lg bg-white border border-stone-200 flex items-center justify-center text-teal-600 shadow-sm">
+                                <i class="fas ${job.icon} fa-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-stone-900">${job.title}</h3>
+                                <p class="text-stone-600 font-medium">${job.company}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-sm font-semibold text-stone-900">${job.period}</span>
+                            <span class="block text-xs text-stone-500">${job.location}</span>
+                        </div>
+                    </div>
+                `;
+
+                // Card Body
+                const skillsHtml = job.skills.map(skill => `<span class="inline-block bg-stone-100 text-stone-600 text-xs px-2 py-1 rounded border border-stone-200 mr-2 mb-2">${skill}</span>`).join('');
+                const bulletsHtml = job.impact.map(point => `<li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-teal-500 flex-shrink-0"></span><span class="text-stone-600 leading-relaxed">${point}</span></li>`).join('');
+
+                const body = `
+                    <div class="p-6">
+                        <p class="text-stone-700 mb-4 italic border-l-4 border-teal-200 pl-3">${job.summary}</p>
+                        <div class="mb-4">
+                            ${skillsHtml}
+                        </div>
+                        <ul class="space-y-2 text-sm">
+                            ${bulletsHtml}
+                        </ul>
+                    </div>
+                `;
+
+                card.innerHTML = header + body;
+                container.appendChild(card);
+            });
+        }
+
+        // --- FILTER LOGIC ---
+
+        function filterExperience(category) {
+            // Update Buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-teal-600', 'text-white');
+                btn.classList.add('text-stone-600', 'hover:bg-stone-100');
+            });
+            const activeBtn = document.getElementById(`btn-${category}`);
+            activeBtn.classList.remove('text-stone-600', 'hover:bg-stone-100');
+            activeBtn.classList.add('bg-teal-600', 'text-white');
+
+            renderExperience(category);
+        }
+
+        // Skill Filter Logic (Cross-filtering)
+        document.querySelectorAll('.skill-tag').forEach(tag => {
+            tag.addEventListener('click', function() {
+                const skill = this.dataset.skill;
+                const isSelected = this.classList.contains('bg-teal-600');
+                
+                // Reset all tags
+                document.querySelectorAll('.skill-tag').forEach(t => {
+                    t.classList.remove('bg-teal-600', 'text-white', 'border-teal-700');
+                    t.classList.add('bg-stone-800', 'text-gray-300', 'border-stone-700');
+                });
+
+                // Reset cards opacity
+                document.querySelectorAll('.job-card').forEach(card => card.style.opacity = '1');
+
+                if (!isSelected) {
+                    // Activate this tag
+                    this.classList.remove('bg-stone-800', 'text-gray-300', 'border-stone-700');
+                    this.classList.add('bg-teal-600', 'text-white', 'border-teal-700');
+
+                    // Dim cards that don't match
+                    document.querySelectorAll('.job-card').forEach(card => {
+                        const cardSkills = card.dataset.skills.split(',');
+                        if (!cardSkills.includes(skill)) {
+                            card.style.opacity = '0.3';
+                        }
+                    });
+                }
+            });
+        });
+
+        // --- CHARTS INITIALIZATION ---
+
+        function initCharts() {
+            // 1. Valassis Chart (Bar - Time Reduction)
+            const ctxValassis = document.getElementById('valassisChart').getContext('2d');
+            new Chart(ctxValassis, {
+                type: 'bar',
+                data: {
+                    labels: ['Before Optimization', 'After Optimization'],
+                    datasets: [{
+                        label: 'Data Load Time (Arbitrary Units)',
+                        data: [14, 1], // 14x reduction logic
+                        backgroundColor: ['#e2e8f0', '#0d9488'], // Slate-200 vs Teal-600
+                        borderRadius: 6,
+                        barThickness: 50
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw === 14 ? 'Original Load Time' : 'Optimized (14x Faster)';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { display: false, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 2. CEI Chart (Grouped Bar - Capacity & Speed)
+            const ctxCEI = document.getElementById('ceiChart').getContext('2d');
+            new Chart(ctxCEI, {
+                type: 'bar',
+                data: {
+                    labels: ['System Capacity', 'Processing Speed'],
+                    datasets: [
+                        {
+                            label: 'Baseline',
+                            data: [1, 1],
+                            backgroundColor: '#e2e8f0',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Improvement Multiplier',
+                            data: [12, 5], // 12x and 5x
+                            backgroundColor: '#0d9488',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', align: 'end', labels: { boxWidth: 10 } }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            title: { display: true, text: 'Multiplier (x)' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 3. Research Chart (Doughnut - Latency)
+            const ctxResearch = document.getElementById('researchChart').getContext('2d');
+            new Chart(ctxResearch, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Latency Reduced', 'Remaining Latency'],
+                    datasets: [{
+                        data: [40, 60],
+                        backgroundColor: ['#0d9488', '#e2e8f0'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        title: { display: true, text: 'Latency Reduction', font: { size: 14 } }
+                    }
+                }
+            });
+        }
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderExperience();
+            initCharts();
+        });
+
+    </script>
+</body>
+</html>
